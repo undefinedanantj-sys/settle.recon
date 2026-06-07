@@ -17,6 +17,7 @@ services:
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]
+    volumes: [redis_data:/data]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -65,3 +66,4 @@ volumes:
   postgres_data:
   minio_data:
   neo4j_data:
+  redis_data:
