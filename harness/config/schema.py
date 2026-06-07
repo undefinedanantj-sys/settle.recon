@@ -15,7 +15,7 @@ class HarnessConfig(BaseSettings):
 
     # LLM model selection
     model_id: str = Field(default="claude-sonnet-4-6")
-    routing_model_id: str = Field(default="claude-haiku-4-5-20251001")
+    routing_model_id: str = Field(default="claude-haiku-4-5")
 
     # Budget & financial thresholds (USD)
     cost_budget: float = Field(default=50.0)
@@ -36,3 +36,4 @@ class HarnessConfig(BaseSettings):
     graph_client_secret: str = Field(alias="GRAPH_CLIENT_SECRET")
     erp_gl_base_url: str = Field(alias="ERP_GL_BASE_URL")
     erp_api_key: str = Field(alias="ERP_API_KEY")
+    database_url: str = Field(alias="DATABASE_URL")
