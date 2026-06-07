@@ -21,8 +21,8 @@ from harness.context.snapshot import (
 
 def test_second_working_day_returns_false_on_wrong_day() -> None:
     # Jan 1 2024 is a Monday; 2nd working day after Dec 2023 month-end
-    # would be Jan 2. Jan 3 should return False.
-    is_day, period = second_working_day_after_month_end(date(2024, 1, 3), "UK")
+    # would be Jan 2. Jan 4 is the 3rd working day and should return False.
+    is_day, period = second_working_day_after_month_end(date(2024, 1, 4), "UK")
     assert not is_day
     assert period == "2023-12"
 

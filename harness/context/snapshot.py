@@ -214,6 +214,7 @@ async def probe_blackline(cfg: HarnessConfig, period: str) -> bool:
         return False
 
 
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=10))
 async def probe_folder(period: str) -> bool:
     """Verify NAS/local folder is writable for this period's statements."""
     target = Path("data") / "statements" / period / "raw"
