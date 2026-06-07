@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -147,10 +147,10 @@ async def test_bootstrap_exits_when_erp_down(tmp_path: Path) -> None:
     )
 
     with (
-        patch("harness.context.snapshot.probe_mailbox", return_value=(True, [], [])),
-        patch("harness.context.snapshot.probe_erp_gl", return_value=False),
-        patch("harness.context.snapshot.probe_blackline", return_value=True),
-        patch("harness.context.snapshot.probe_folder", return_value=True),
+        patch("harness.context.snapshot.probe_mailbox", new=AsyncMock(return_value=(True, [], []))),
+        patch("harness.context.snapshot.probe_erp_gl", new=AsyncMock(return_value=False)),
+        patch("harness.context.snapshot.probe_blackline", new=AsyncMock(return_value=True)),
+        patch("harness.context.snapshot.probe_folder", new=AsyncMock(return_value=True)),
         pytest.raises(SystemExit, match="ERP GL.*unreachable"),
     ):
         await bootstrap(cfg, profile_path=profile_path, today=target_day)

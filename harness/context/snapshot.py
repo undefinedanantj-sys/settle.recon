@@ -5,7 +5,7 @@ import asyncio
 import hashlib
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -145,7 +145,7 @@ async def probe_mailbox(
             scopes=["https://graph.microsoft.com/.default"]
         )
         if "access_token" not in token:
-            log.warning("probe_mailbox.token_failed", error=token.get("error"))
+            log.warning("probe_mailbox.token_failed", msal_error=token.get("error"))  # short code only — never log full token dict
             return False, [], []
 
         headers = {"Authorization": f"Bearer {token['access_token']}"}
@@ -190,7 +190,7 @@ async def probe_erp_gl(cfg: HarnessConfig, period: str) -> bool:
             )
         return resp.status_code == 200 and bool(resp.json().get("accounts"))
     except Exception as exc:  # noqa: BLE001
-        log.warning("probe_erp_gl.error", exc=str(exc))
+        log.warning("probe_erp_gl.error", exc_type=type(exc).__name__, exc_msg=str(exc)[:120])
         return False
 
 
@@ -210,7 +210,7 @@ async def probe_blackline(cfg: HarnessConfig, period: str) -> bool:
             for p in resp.json().get("periods", [])
         )
     except Exception as exc:  # noqa: BLE001
-        log.warning("probe_blackline.error", exc=str(exc))
+        log.warning("probe_blackline.error", exc_type=type(exc).__name__, exc_msg=str(exc)[:120])
         return False
 
 
@@ -265,7 +265,7 @@ async def bootstrap(
             f"(today={run_date}). Aborting — idempotency guard."
         )
 
-    run_id = f"recon-{gl_period}-{datetime.utcnow():%Y%m%dT%H%M%S}"
+    run_id = f"recon-{gl_period}-{datetime.now(tz=timezone.utc):%Y%m%dT%H%M%S}"
     log.info("bootstrap.run_started", run_id=run_id, gl_period=gl_period)
 
     (mail_ok, files, mail_perms), erp_ok, bl_ok, folder_ok = await asyncio.gather(
@@ -288,7 +288,7 @@ async def bootstrap(
     snapshot = ContextSnapshot(
         run_id=run_id,
         gl_period=gl_period,
-        captured_at=datetime.utcnow(),
+        captured_at=datetime.now(tz=timezone.utc),
         sources_available={
             "mailbox": mail_ok,
             "erp_gl": erp_ok,
