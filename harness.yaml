@@ -1,0 +1,22 @@
+harness_name: fin_recon_v1
+version: "0.1.0"
+stack: [python, langgraph, temporal, anthropic]
+layers:
+  security:
+    guardrails_enabled: true
+    hitl_required: true
+    materiality_threshold_usd: 5000.0
+  budget:
+    max_cost_per_account_usd: 50.0
+    rate_limit_per_session: 100
+observability:
+  provider: otel
+  storage: postgres
+  worm_enabled: true
+  retention_years: 7
+flows:
+  - name: reconciliation_flow
+    stages: [extract, download, compute_variance, investigate, certify]
+evals:
+  suite: golden_month_end
+  threshold: 0.99
