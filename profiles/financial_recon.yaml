@@ -1,3 +1,43 @@
 name: FinancialReconciliation
 version: "1.0.0"
-# Full profile populated in Phase 2
+# profile_hash is computed at load time — do not set manually
+
+authority_tiers:
+  bank_statement_direct: tier_1
+  erp_gl_system_of_record: tier_1
+  treasury_workpapers: tier_2
+  prior_reconciliations: tier_2
+  ocr_scanned_pdf: tier_3
+  manual_email_attachment: tier_3
+
+recency_half_life_days: 90
+abstention_confidence_threshold: 0.85
+materiality_threshold_usd: 5000.0
+
+named_controls:
+  - feed_completeness
+  - fx_accuracy
+  - ar_matching_threshold
+  - tax_review_gate
+  - equity_data_access_logging
+  - unmatched_item_sla
+  - structured_memo_standard
+  - duplicate_posting_check
+  - variance_materiality_gate
+  - reconciliation_platform_upload
+
+hitl_triggers:
+  - action: certification_confirm
+    reason: Financial close — irreversible
+  - action: journal_entry_post
+    reason: ERP write — financial commitment
+  - action: fx_rate_override
+    reason: Audit control — must be justified
+  - action: equity_account_access
+    reason: Restricted data — access logging required
+  - action: variance_above_materiality
+    reason: Any single variance > $5000 USD
+
+entity_country: UK
+per_item_budget_ceiling_usd: 800.0
+min_tier_for_certification: tier_1
