@@ -6,6 +6,7 @@ import hashlib
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
+from decimal import Decimal
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -45,11 +46,11 @@ class DomainProfile(BaseModel):
     authority_tiers: dict[str, AuthorityTier]
     recency_half_life_days: int = 90
     abstention_confidence_threshold: float = 0.85
-    materiality_threshold_usd: float = 5000.0
+    materiality_threshold_usd: Decimal = Decimal("5000.00")
     named_controls: list[str]
     hitl_triggers: list[HITLTrigger]
     entity_country: str = "UK"
-    per_item_budget_ceiling_usd: float = 800.0
+    per_item_budget_ceiling_usd: Decimal = Decimal("800.00")
     min_tier_for_certification: AuthorityTier = AuthorityTier.TIER_1
 
     @classmethod
