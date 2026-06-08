@@ -141,8 +141,7 @@ class PreCertificationGate:
 
 async def create_neo4j_driver(config: HarnessConfig) -> AsyncDriver:
     """Create an authenticated Neo4j async driver from config."""
-    # TODO: migrate hardcoded dev credentials to Key Vault before production
     return AsyncGraphDatabase.driver(
         config.neo4j_uri,
-        auth=("neo4j", "finrecon_dev"),
+        auth=("neo4j", config.neo4j_password),
     )

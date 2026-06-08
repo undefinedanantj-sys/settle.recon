@@ -1,15 +1,13 @@
-"""fin_recon_harness — main entrypoint."""
+"""fin_recon_harness — main entrypoint. Boots all modules and starts the API server."""
 from __future__ import annotations
 
 import asyncio
 import logging
 
 import structlog
+import uvicorn
 
 from harness.config.schema import HarnessConfig
-from harness.context.snapshot import bootstrap
-
-log = structlog.get_logger(__name__)
 
 
 def configure_logging() -> None:
@@ -27,17 +25,30 @@ def configure_logging() -> None:
 
 async def main() -> None:
     configure_logging()
-    config = HarnessConfig()
-    log.info("fin_recon_harness.starting", model=config.model_id)
-    snapshot, profile = await bootstrap(config)
+    log = structlog.get_logger(__name__)
+
+    config = HarnessConfig()  # fail-fast: raises ValidationError if any required env var missing
+    log.info("fin_recon_harness.booting", model=config.model_id)
+
+    # Import here to avoid circular imports at module level
+    from harness.api.server import app
+
     log.info(
-        "fin_recon_harness.bootstrap_complete",
-        run_id=snapshot.run_id,
-        gl_period=snapshot.gl_period,
-        degraded=snapshot.degraded,
-        profile_hash=profile.profile_hash,
-        candidate_statements=len(snapshot.candidate_statements),
+        "fin_recon_harness.ready",
+        host="0.0.0.0",
+        port=8000,
+        docs="/docs",
     )
+
+    # Start the FastAPI server
+    config_uvicorn = uvicorn.Config(
+        app,
+        host="0.0.0.0",
+        port=8000,
+        log_level="info",
+    )
+    server = uvicorn.Server(config_uvicorn)
+    await server.serve()
 
 
 if __name__ == "__main__":
